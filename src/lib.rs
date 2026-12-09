@@ -1,15 +1,53 @@
+macro_rules! impl_as_ref_bytes {
+    ($t:ident) => {
+        impl<'a> AsRef<[u8]> for $t<'a> {
+            #[inline]
+            fn as_ref(&self) -> &'a [u8] {
+                self.as_bytes()
+            }
+        }
+    };
+}
+
+macro_rules! impl_deref {
+    ($t:ident) => {
+        impl<'a> std::ops::Deref for $t<'a> {
+            type Target = [u8];
+
+            #[inline]
+            fn deref(&self) -> &'a [u8] {
+                self.as_bytes()
+            }
+        }
+    };
+}
+
+macro_rules! impls_struct_as_bytes {
+    ($t:ident) => {
+        impl<'a> $t<'a> {
+            /// Returns trimmed bytes of the source line.
+            #[inline]
+            pub fn as_bytes(&self) -> &'a [u8] {
+                self.bytes
+            }
+        }
+
+        impl_as_ref_bytes!($t);
+        impl_deref!($t);
+    };
+}
+
 macro_rules! bytes_field_struct {
-    ($struct:ident) => {
+    ($struct:ident $(, $field:ident : $ty:ty )* $(,)?) => {
         #[derive(Debug, PartialEq)]
         pub struct $struct<'a> {
             pub(crate) bytes: &'a [u8],
+            $(
+                pub(crate) $field: $ty,
+            )*
         }
 
-        impl<'a> $struct<'a> {
-            pub fn as_bytes(&self) -> &[u8] {
-                &self.bytes
-            }
-        }
+        impls_struct_as_bytes!($struct);
     };
 }
 

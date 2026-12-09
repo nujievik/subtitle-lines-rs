@@ -34,7 +34,7 @@ pub enum AssLine<'a> {
 
 impl<'a> AssLine<'a> {
     /// Returns the source bytes `as is`, correctness is not guaranteed.
-    pub fn as_bytes(&self) -> &[u8] {
+    pub fn as_bytes(&self) -> &'a [u8] {
         match self {
             Self::Blank => &[],
             Self::SectionMark(x) => x.as_bytes(),
@@ -47,7 +47,11 @@ impl<'a> AssLine<'a> {
             Self::Unrecognized(bytes) => bytes,
         }
     }
+}
+impl_as_ref_bytes!(AssLine);
+impl_deref!(AssLine);
 
+impl AssLine<'_> {
     /// Gets subtitle start time if line is [`AssLine::Event`].
     pub fn get_start(&self) -> Option<Time> {
         match self {

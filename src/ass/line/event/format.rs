@@ -21,11 +21,9 @@ pub struct EventFormatPositions {
     effect: u8,
 }
 
-impl<'a> EventFormat<'a> {
-    pub fn as_bytes(&self) -> &[u8] {
-        self.bytes
-    }
+impls_struct_as_bytes!(EventFormat);
 
+impl EventFormat<'_> {
     pub fn positions(&self) -> &EventFormatPositions {
         &self.positions
     }

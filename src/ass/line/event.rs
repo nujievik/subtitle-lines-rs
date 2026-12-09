@@ -30,12 +30,9 @@ pub struct Event<'a> {
     pub text: &'a [u8],
 }
 
-impl<'a> Event<'a> {
-    /// Returns the source bytes `as is`, correctness is not guaranteed.
-    pub fn as_bytes(&self) -> &[u8] {
-        self.bytes
-    }
+impls_struct_as_bytes!(Event);
 
+impl Event<'_> {
     #[inline(always)]
     pub fn start(&self) -> Time {
         self.start

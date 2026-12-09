@@ -1,11 +1,7 @@
 use crate::byte_helpers;
 
-#[derive(Debug, PartialEq)]
-pub struct Comment<'a> {
-    pub(crate) bytes: &'a [u8],
-    pub(crate) text: &'a [u8],
-    pub(crate) prefix: CommentPrefix,
-}
+bytes_field_struct!(Comment, prefix: CommentPrefix, text: &'a [u8]);
+
 #[derive(Debug, PartialEq)]
 pub enum CommentPrefix {
     /// `;`
@@ -15,12 +11,8 @@ pub enum CommentPrefix {
 }
 
 impl<'a> Comment<'a> {
-    pub fn as_bytes(&self) -> &[u8] {
-        self.bytes
-    }
-
     #[inline]
-    pub const fn prefix(&self) -> &[u8] {
+    pub const fn prefix(&self) -> &'a [u8] {
         match self.prefix {
             CommentPrefix::Semicolon => b"; ",
             CommentPrefix::ExclamationPointWithColon => b"!: ",
@@ -28,7 +20,7 @@ impl<'a> Comment<'a> {
     }
 
     #[inline]
-    pub const fn text(&self) -> &[u8] {
+    pub const fn text(&self) -> &'a [u8] {
         self.text
     }
 

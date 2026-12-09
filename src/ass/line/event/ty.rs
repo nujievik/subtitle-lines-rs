@@ -10,7 +10,7 @@ pub enum EventType<'a> {
 }
 
 impl<'a> EventType<'a> {
-    pub(crate) fn as_bytes(&self) -> &[u8] {
+    pub(crate) fn as_bytes(&self) -> &'a [u8] {
         match self {
             Self::Dialogue => b"Dialogue",
             Self::Comment => b"Comment",

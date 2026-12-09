@@ -17,19 +17,17 @@ pub enum VttLine<'a> {
     Unrecognized(&'a [u8]),
 }
 
-#[derive(Debug, PartialEq)]
-pub struct Comment<'a> {
-    pub(crate) bytes: &'a [u8],
-    pub(crate) text: &'a [u8],
-    pub(crate) has_note_prefix: bool,
-}
+bytes_field_struct!(
+    Comment,
+    text: &'a [u8],
+    has_note_prefix: bool,
+);
 
-#[derive(Debug, PartialEq)]
-pub struct TimeRangeAndStyle<'a> {
-    pub(crate) bytes: &'a [u8],
-    pub(crate) start: Time,
-    pub(crate) end: Time,
-}
+bytes_field_struct!(
+    TimeRangeAndStyle,
+    start: Time,
+    end: Time,
+);
 
 bytes_field_struct!(VttFileMark);
 bytes_field_struct!(Region);
@@ -39,7 +37,7 @@ bytes_field_struct!(Metadata);
 bytes_field_struct!(Text);
 
 impl<'a> VttLine<'a> {
-    pub fn as_bytes(&self) -> &[u8] {
+    pub fn as_bytes(&self) -> &'a [u8] {
         match self {
             Self::VttFileMark(VttFileMark { bytes }) => bytes,
             Self::Blank => b"",
@@ -55,7 +53,11 @@ impl<'a> VttLine<'a> {
             Self::Unrecognized(bytes) => bytes,
         }
     }
+}
+impl_as_ref_bytes!(VttLine);
+impl_deref!(VttLine);
 
+impl VttLine<'_> {
     /// Gets subtitle start time if line is [`VttLine::TimeRangeAndStyle`].
     pub fn get_start(&self) -> Option<Time> {
         match self {
@@ -83,12 +85,12 @@ impl<'a> Comment<'a> {
     }
 
     #[inline]
-    pub const fn prefix(&self) -> &[u8] {
+    pub const fn prefix(&self) -> &'a [u8] {
         if self.has_note_prefix { b"NOTE " } else { b"" }
     }
 
     #[inline]
-    pub const fn text(&self) -> &[u8] {
+    pub const fn text(&self) -> &'a [u8] {
         self.text
     }
 }

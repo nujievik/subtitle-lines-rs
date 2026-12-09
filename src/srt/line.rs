@@ -8,22 +8,9 @@ pub enum SrtLine<'a> {
     Text(Text<'a>),
 }
 
-#[derive(Debug, PartialEq)]
-pub struct Number<'a> {
-    pub(crate) bytes: &'a [u8],
-}
-
-#[derive(Debug, PartialEq)]
-pub struct TimeRange<'a> {
-    pub(crate) bytes: &'a [u8],
-    pub(crate) start: Time,
-    pub(crate) end: Time,
-}
-
-#[derive(Debug, PartialEq)]
-pub struct Text<'a> {
-    pub(crate) bytes: &'a [u8],
-}
+bytes_field_struct!(Number);
+bytes_field_struct!(Text);
+bytes_field_struct!(TimeRange, start: Time, end: Time);
 
 impl<'a> SrtLine<'a> {
     pub(crate) fn new<B>(bytes: &'a B) -> Self
@@ -44,7 +31,7 @@ impl<'a> SrtLine<'a> {
 
     /// Returns bytes of source line.
     #[inline]
-    pub fn as_bytes(&self) -> &[u8] {
+    pub fn as_bytes(&self) -> &'a [u8] {
         match self {
             Self::Blank => &[],
             Self::Number(bs) => bs.as_bytes(),
@@ -52,7 +39,9 @@ impl<'a> SrtLine<'a> {
             Self::Text(bs) => bs.as_bytes(),
         }
     }
+}
 
+impl SrtLine<'_> {
     /// Gets subtitle start time if line is [`SrtLine::TimeRange`].
     #[inline]
     pub fn get_start(&self) -> Option<Time> {
@@ -72,50 +61,10 @@ impl<'a> SrtLine<'a> {
     }
 }
 
-macro_rules! impl_deref {
-    ($t:ident) => {
-        impl<'a> std::ops::Deref for $t<'a> {
-            type Target = [u8];
-
-            fn deref(&self) -> &[u8] {
-                self.as_bytes()
-            }
-        }
-    };
-}
+impl_as_ref_bytes!(SrtLine);
 impl_deref!(SrtLine);
 
-macro_rules! impl_as_ref_bytes {
-    ($t:ident) => {
-        impl<'a> AsRef<[u8]> for $t<'a> {
-            #[inline]
-            fn as_ref(&self) -> &[u8] {
-                self.as_bytes()
-            }
-        }
-    };
-}
-impl_as_ref_bytes!(SrtLine);
-
-macro_rules! impls_as_bytes {
-    ($t:ident) => {
-        impl<'a> $t<'a> {
-            /// Returns bytes of source line.
-            #[inline]
-            pub fn as_bytes(&self) -> &[u8] {
-                self.bytes.as_ref()
-            }
-        }
-
-        impl_as_ref_bytes!($t);
-        impl_deref!($t);
-    };
-}
-impls_as_bytes!(Number);
-impls_as_bytes!(TimeRange);
-impls_as_bytes!(Text);
-
-impl<'a> TimeRange<'a> {
+impl TimeRange<'_> {
     /// Returns subtitle start time.
     #[inline]
     pub fn start(&self) -> Time {

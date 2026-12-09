@@ -16,7 +16,7 @@ pub enum SectionMarkId {
 }
 
 impl<'a> SectionMark<'a> {
-    pub fn as_bytes(&self) -> &[u8] {
+    pub fn as_bytes(&self) -> &'a [u8] {
         if self.bytes.is_empty() {
             self.id.as_bytes()
         } else {

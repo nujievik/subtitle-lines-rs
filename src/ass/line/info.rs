@@ -46,7 +46,7 @@ impl<'a> ScriptInfo<'a> {
         Some(x)
     }
 
-    pub fn as_bytes(&self) -> &[u8] {
+    pub fn as_bytes(&self) -> &'a [u8] {
         match self {
             Self::Title(x) => x.as_bytes(),
             Self::OriginalScript(x) => x.as_bytes(),
