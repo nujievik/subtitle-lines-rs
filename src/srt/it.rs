@@ -1,8 +1,8 @@
 use super::line::{Number, SrtLine, Text, TimeRange};
 use super::{RegularSrtLines, SrtLines};
 use crate::{
-    AssLine, RegularAssLines, RegularVttLines, SourceLines, StreamingIterator, Time, VttLine,
-    byte_helpers,
+    AssLine, Milliseconds, RegularAssLines, RegularVttLines, SourceLines, StreamingIterator,
+    VttLine, byte_helpers,
 };
 use std::io::BufRead;
 
@@ -62,7 +62,7 @@ pub enum IterState {
 #[derive(Debug)]
 pub enum TransIterState {
     Outside,
-    TimeRange(Time, Time),
+    TimeRange(Milliseconds, Milliseconds),
     Text(usize),
     Blank,
 }
@@ -100,7 +100,7 @@ fn next_from_vtt<'a, T: BufRead>(
         return Some(line);
     }
 
-    let mut time_range: Option<(Time, Time)> = None;
+    let mut time_range: Option<(Milliseconds, Milliseconds)> = None;
     buf.clear();
 
     while let Some(l) = lines.next() {

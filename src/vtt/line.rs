@@ -1,4 +1,4 @@
-use crate::{Time, byte_helpers};
+use crate::{Milliseconds, byte_helpers};
 
 #[derive(Debug, PartialEq)]
 #[non_exhaustive]
@@ -25,8 +25,8 @@ bytes_field_struct!(
 
 bytes_field_struct!(
     TimeRangeAndStyle,
-    start: Time,
-    end: Time,
+    start: Milliseconds,
+    end: Milliseconds,
 );
 
 bytes_field_struct!(VttFileMark);
@@ -59,7 +59,7 @@ impl_deref!(VttLine);
 
 impl VttLine<'_> {
     /// Gets subtitle start time if line is [`VttLine::TimeRangeAndStyle`].
-    pub fn get_start(&self) -> Option<Time> {
+    pub fn get_start(&self) -> Option<Milliseconds> {
         match self {
             VttLine::TimeRangeAndStyle(x) => Some(x.start()),
             _ => None,
@@ -67,7 +67,7 @@ impl VttLine<'_> {
     }
 
     /// Gets subtitle end time if line is [`VttLine::TimeRangeAndStyle`].
-    pub fn get_end(&self) -> Option<Time> {
+    pub fn get_end(&self) -> Option<Milliseconds> {
         match self {
             VttLine::TimeRangeAndStyle(x) => Some(x.end()),
             _ => None,
@@ -97,20 +97,20 @@ impl<'a> Comment<'a> {
 
 impl<'a> TimeRangeAndStyle<'a> {
     #[inline(always)]
-    pub fn start(&self) -> Time {
+    pub fn start(&self) -> Milliseconds {
         self.start
     }
 
     #[inline(always)]
-    pub fn end(&self) -> Time {
+    pub fn end(&self) -> Milliseconds {
         self.end
     }
 
     pub(crate) fn get_new(bytes: &'a [u8]) -> Option<Self> {
         let mut words = byte_helpers::words(bytes);
         if let (Some(start), Some(b"-->"), Some(end)) = (words.next(), words.next(), words.next()) {
-            let start = get_time(start)?;
-            let end = get_time(end)?;
+            let start = get_ms(start)?;
+            let end = get_ms(end)?;
             Some(Self { bytes, start, end })
         } else {
             None
@@ -153,7 +153,7 @@ impl<'a> Text<'a> {
     }
 }
 
-fn get_time(data: &[u8]) -> Option<Time> {
+fn get_ms(data: &[u8]) -> Option<Milliseconds> {
     let mut it = data.split(|b| matches!(b, b'.'));
     let remainder = it.next()?;
     let millis = it.next()?;
@@ -172,5 +172,5 @@ fn get_time(data: &[u8]) -> Option<Time> {
         None => 0,
     };
 
-    Time::new(hours, mins, secs, millis).ok()
+    Milliseconds::get_from_hms_ms(hours, mins, secs, millis)
 }

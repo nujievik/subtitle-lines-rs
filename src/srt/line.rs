@@ -1,4 +1,4 @@
-use crate::{Time, byte_helpers};
+use crate::{Milliseconds, byte_helpers};
 
 #[derive(Debug, PartialEq)]
 pub enum SrtLine<'a> {
@@ -10,7 +10,7 @@ pub enum SrtLine<'a> {
 
 bytes_field_struct!(Number);
 bytes_field_struct!(Text);
-bytes_field_struct!(TimeRange, start: Time, end: Time);
+bytes_field_struct!(TimeRange, start: Milliseconds, end: Milliseconds);
 
 impl<'a> SrtLine<'a> {
     pub(crate) fn new<B>(bytes: &'a B) -> Self
@@ -44,7 +44,7 @@ impl<'a> SrtLine<'a> {
 impl SrtLine<'_> {
     /// Gets subtitle start time if line is [`SrtLine::TimeRange`].
     #[inline]
-    pub fn get_start(&self) -> Option<Time> {
+    pub fn get_start(&self) -> Option<Milliseconds> {
         match self {
             Self::TimeRange(bs) => Some(bs.start),
             _ => None,
@@ -53,7 +53,7 @@ impl SrtLine<'_> {
 
     /// Gets subtitle end time if line is [`SrtLine::TimeRange`].
     #[inline]
-    pub fn get_end(&self) -> Option<Time> {
+    pub fn get_end(&self) -> Option<Milliseconds> {
         match self {
             Self::TimeRange(bs) => Some(bs.end),
             _ => None,
@@ -67,18 +67,18 @@ impl_deref!(SrtLine);
 impl TimeRange<'_> {
     /// Returns subtitle start time.
     #[inline]
-    pub fn start(&self) -> Time {
+    pub fn start(&self) -> Milliseconds {
         self.start
     }
 
     /// Returns subtitle end time.
     #[inline]
-    pub fn end(&self) -> Time {
+    pub fn end(&self) -> Milliseconds {
         self.end
     }
 }
 
-fn get_time_range(data: &[u8]) -> Option<(Time, Time)> {
+fn get_time_range(data: &[u8]) -> Option<(Milliseconds, Milliseconds)> {
     let pos = data.windows(3).position(|w| w == b"-->")?;
 
     let (mut left, mut right) = data.split_at(pos);
@@ -89,10 +89,10 @@ fn get_time_range(data: &[u8]) -> Option<(Time, Time)> {
         right = byte_helpers::trim_start(&right[3..]);
     }
 
-    Some((get_time(left)?, get_time(right)?))
+    Some((get_ms(left)?, get_ms(right)?))
 }
 
-fn get_time(data: &[u8]) -> Option<Time> {
+fn get_ms(data: &[u8]) -> Option<Milliseconds> {
     let mut it = data.split(|&b| b == b':');
 
     let hours = byte_helpers::get_u16(it.next()?)?;
@@ -105,7 +105,7 @@ fn get_time(data: &[u8]) -> Option<Time> {
     let secs = byte_helpers::get_u8(secs_b)?;
     let millis = byte_helpers::get_u16(&millis_b[1..millis_b.len().min(4)])?;
 
-    Time::new(hours, mins, secs, millis).ok()
+    Milliseconds::get_from_hms_ms(hours, mins, secs, millis)
 }
 
 #[cfg(test)]
@@ -133,13 +133,13 @@ mod tests {
         [
             (
                 "00:00:00,000 --> 00:00:05,000",
-                Time::new_unchecked(0, 0, 0, 0),
-                Time::new_unchecked(0, 0, 5, 0),
+                Milliseconds::ZERO,
+                Milliseconds::from_secs(5),
             ),
             (
                 "12:45:55,657 --> 87:55:44,321",
-                Time::new_unchecked(12, 45, 55, 657),
-                Time::new_unchecked(87, 55, 44, 321),
+                Milliseconds(12 * 60 * 60 * 1000 + 45 * 60 * 1000 + 55 * 1000 + 657),
+                Milliseconds(87 * 60 * 60 * 1000 + 55 * 60 * 1000 + 44 * 1000 + 321),
             ),
         ]
         .into_iter()

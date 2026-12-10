@@ -6,7 +6,7 @@ mod it;
 mod new;
 mod write;
 
-pub use crate::time::bufs::VttTimeBuf;
+pub use crate::milliseconds::bufs::VttTimeBuf;
 
 use crate::{ByteLines, FromBytes, FromLines, IntoLines, Result, SourceLines, SrtLines};
 use it::{BodyState, CurrentState, TransIterState};

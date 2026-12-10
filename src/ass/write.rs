@@ -1,8 +1,9 @@
 use super::{
-    AssLines,
+    AssLines, AssTimeBuf,
     line::{AssLine, Event, EventFormatPositions},
 };
-use crate::{Result, StreamingIterator, WriteLines, WriteOptions, time::bufs::AssTimeBuf};
+use crate::{Result, StreamingIterator, WriteLines, WriteOptions};
+use core::fmt::NumBuffer;
 use std::io::{BufRead, Write};
 
 impl<'a, T: BufRead> WriteLines for AssLines<'a, T> {
@@ -15,6 +16,7 @@ impl<'a, T: BufRead> WriteLines for AssLines<'a, T> {
         }
 
         let mut is_written_blank = false;
+        let mut num_buf: NumBuffer<u16> = NumBuffer::new();
         let mut time_buf = AssTimeBuf::new();
         let mut positions = EventFormatPositions::new();
 
@@ -38,21 +40,13 @@ impl<'a, T: BufRead> WriteLines for AssLines<'a, T> {
                     format.as_bytes()
                 }
                 AssLine::Event(event) => {
-                    if opts.start.is_some_and(|t| event.end <= t)
-                        || opts.end.is_some_and(|t| event.start >= t)
-                    {
+                    let Some((start, end)) = opts.output_time_range(event.start, event.end) else {
                         continue;
-                    }
-                    if let Some(add) = opts.add_time {
-                        event.start += add;
-                        event.end += add;
-                    }
-                    if let Some(sub) = opts.sub_time {
-                        event.start -= sub;
-                        event.end -= sub;
-                    }
+                    };
+                    event.start = start;
+                    event.end = end;
 
-                    event.write_into_writer(writer, &mut time_buf, &positions)?;
+                    event.write_into_writer(writer, &mut num_buf, &mut time_buf, &positions)?;
                     is_written_blank = false;
                     continue;
                 }
@@ -72,7 +66,8 @@ impl<'a> Event<'a> {
     fn write_into_writer<W>(
         &self,
         writer: &mut W,
-        buf: &mut AssTimeBuf,
+        num_buf: &mut NumBuffer<u16>,
+        time_buf: &mut AssTimeBuf,
         positions: &EventFormatPositions,
     ) -> Result<()>
     where
@@ -83,20 +78,14 @@ impl<'a> Event<'a> {
 
         for i in 0..EventFormatPositions::NUMBER_OF_FIELDS {
             let bytes = match i {
-                i if i == positions.layer() => self.layer.format_into(buf.num_buffer()).as_bytes(),
-                i if i == positions.start() => buf.format_time(self.start),
-                i if i == positions.end() => buf.format_time(self.end),
+                i if i == positions.layer() => self.layer.format_into(num_buf).as_bytes(),
+                i if i == positions.start() => time_buf.format(self.start).as_bytes(),
+                i if i == positions.end() => time_buf.format(self.end).as_bytes(),
                 i if i == positions.style_name() => self.style_name,
                 i if i == positions.character_name() => self.character_name,
-                i if i == positions.margin_l() => {
-                    self.margin_l.format_into(buf.num_buffer()).as_bytes()
-                }
-                i if i == positions.margin_r() => {
-                    self.margin_r.format_into(buf.num_buffer()).as_bytes()
-                }
-                i if i == positions.margin_v() => {
-                    self.margin_v.format_into(buf.num_buffer()).as_bytes()
-                }
+                i if i == positions.margin_l() => self.margin_l.format_into(num_buf).as_bytes(),
+                i if i == positions.margin_r() => self.margin_r.format_into(num_buf).as_bytes(),
+                i if i == positions.margin_v() => self.margin_v.format_into(num_buf).as_bytes(),
                 i if i == positions.effect() => self.effect,
                 _ => continue,
             };

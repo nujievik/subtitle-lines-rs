@@ -27,7 +27,7 @@ fn write_with_start() {
     let dst = temp("srt_write_with_start.srt");
     let mut srt = SrtLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.start = Some(Time::new_unchecked(0, 0, 10, 0));
+    opts.start = Some(Milliseconds::from_secs(10));
     srt.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"1
@@ -42,7 +42,7 @@ fn write_with_end() {
     let dst = temp("srt_write_with_end.srt");
     let mut srt = SrtLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.end = Some(Time::new_unchecked(0, 0, 10, 0));
+    opts.end = Some(Milliseconds::from_secs(10));
     srt.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"1
@@ -57,7 +57,7 @@ fn write_with_add_time() {
     let dst = temp("srt_write_with_add_time.srt");
     let mut srt = SrtLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.add_time = Some(Time::new_unchecked(0, 0, 5, 0));
+    opts.offset = Some(5_000);
     srt.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"1
@@ -76,7 +76,7 @@ fn write_with_sub_time() {
     let dst = temp("srt_write_with_sub_time.srt");
     let mut srt = SrtLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.sub_time = Some(Time::new_unchecked(0, 0, 5, 0));
+    opts.offset = Some(-5_000);
     srt.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"1

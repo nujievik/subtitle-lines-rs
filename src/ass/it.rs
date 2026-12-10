@@ -4,8 +4,8 @@ use super::line::{
 };
 use super::{AssLines, RegularAssLines, SectionMarkId};
 use crate::{
-    ByteLines, RegularSrtLines, RegularVttLines, SourceLines, SrtLine, StreamingIterator, Time,
-    VttLine, byte_helpers,
+    ByteLines, Milliseconds, RegularSrtLines, RegularVttLines, SourceLines, SrtLine,
+    StreamingIterator, VttLine, byte_helpers,
 };
 use std::io::BufRead;
 
@@ -59,7 +59,7 @@ pub enum TransIterStateEvents {
     Mark,
     Format,
     AfterFormat,
-    TimeRange(Time, Time),
+    TimeRange(Milliseconds, Milliseconds),
 }
 
 fn next_regular<'a, T: BufRead>(
@@ -187,8 +187,8 @@ fn next_from_srt_event<'a, T: BufRead>(
             SrtLine::Blank => {
                 if updated_times {
                     updated_times = false;
-                    event.start = Time::new_unchecked(0, 0, 0, 0);
-                    event.end = Time::new_unchecked(0, 0, 0, 0);
+                    event.start = Milliseconds::ZERO;
+                    event.end = Milliseconds::ZERO;
                 }
             }
             SrtLine::TimeRange(bs) => {
@@ -297,8 +297,8 @@ fn next_from_vtt_event<'a, T: BufRead>(
             VttLine::Blank => {
                 if updated_times {
                     updated_times = false;
-                    event.start = Time::new_unchecked(0, 0, 0, 0);
-                    event.end = Time::new_unchecked(0, 0, 0, 0);
+                    event.start = Milliseconds::ZERO;
+                    event.end = Milliseconds::ZERO;
                 }
             }
 

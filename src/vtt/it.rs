@@ -3,8 +3,8 @@ use super::line::{
 };
 use super::{RegularVttLines, VttLines};
 use crate::{
-    AssLine, ByteLines, RegularAssLines, RegularSrtLines, SourceLines, SrtLine, StreamingIterator,
-    Time, byte_helpers,
+    AssLine, ByteLines, Milliseconds, RegularAssLines, RegularSrtLines, SourceLines, SrtLine,
+    StreamingIterator, byte_helpers,
 };
 use std::io::BufRead;
 
@@ -60,7 +60,7 @@ pub enum CurrentState {
 pub enum TransIterState {
     Init,
     Outside,
-    TimeRange(Time, Time),
+    TimeRange(Milliseconds, Milliseconds),
     Text(usize),
     Blank,
 }

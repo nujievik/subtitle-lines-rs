@@ -1,0 +1,150 @@
+use super::Milliseconds;
+
+pub struct TimeBuf<const N: usize> {
+    pub(crate) buf: [u8; N],
+}
+
+pub struct AssTimeBuf(TimeBuf<10>);
+pub struct SrtTimeBuf(TimeBuf<12>);
+pub struct VttTimeBuf(TimeBuf<12>);
+
+impl AssTimeBuf {
+    #[inline]
+    pub const fn new() -> AssTimeBuf {
+        AssTimeBuf(TimeBuf {
+            buf: *b"0:00:00.00",
+        })
+    }
+
+    /// Formats a milliseconds into an ASS timestamp format (`H:MM:SS.cc`).
+    ///
+    /// Hours > 9 truncated to 9. Milliseconds truncated to the first two significant digits.
+    ///
+    /// # Examples
+    /// ```
+    /// use subtitle_lines::{Milliseconds, ass::AssTimeBuf};
+    ///
+    /// let mut buf = AssTimeBuf::new();
+    ///
+    /// assert_eq!("0:00:00.00", buf.format(Milliseconds::ZERO));
+    ///
+    /// let total_ms = (1 * 60 * 60 + 23 * 60 + 45) * 1000 + 678;
+    /// assert_eq!("1:23:45.67", buf.format(Milliseconds(total_ms)));
+    ///
+    /// // Truncated hours
+    /// assert_eq!("9:00:00.00", buf.format(Milliseconds::from_hours(222)));
+    ///
+    /// // Truncated milliseconds
+    /// assert_eq!("0:00:00.12", buf.format(Milliseconds(129)));
+    /// ```
+    #[inline]
+    pub fn format(&mut self, ms: Milliseconds) -> &str {
+        let (hours, mins, secs, millis) = ms.to_hms_ms();
+        let hours = hours.min(9) as u8;
+        let millis = (millis / 10) as u8;
+
+        self.0.buf[0] = b'0' + hours;
+        self.0.write_two_digits(2, mins);
+        self.0.write_two_digits(5, secs);
+        self.0.write_two_digits(8, millis);
+
+        // SAFETY: buf contains ascii bytes only
+        unsafe { str::from_utf8_unchecked(&self.0.buf) }
+    }
+}
+
+impl SrtTimeBuf {
+    #[inline]
+    pub const fn new() -> SrtTimeBuf {
+        SrtTimeBuf(TimeBuf {
+            buf: *b"00:00:00,000",
+        })
+    }
+
+    /// Formats a milliseconds into an SRT timestamp format (`HH:MM:SS,mms`).
+    ///
+    /// Hours > 99 truncated to 99.
+    ///
+    /// # Examples
+    /// ```
+    /// use subtitle_lines::{Milliseconds, srt::SrtTimeBuf};
+    ///
+    /// let mut buf = SrtTimeBuf::new();
+    ///
+    /// assert_eq!("00:00:00,000", buf.format(Milliseconds::ZERO));
+    ///
+    /// let total_ms = (1 * 60 * 60 + 23 * 60 + 45) * 1000 + 678;
+    /// assert_eq!("01:23:45,678", buf.format(Milliseconds(total_ms)));
+    ///
+    /// // Truncated hours
+    /// assert_eq!("99:00:00,000", buf.format(Milliseconds::from_hours(222)));
+    /// ```
+    #[inline]
+    pub fn format(&mut self, ms: Milliseconds) -> &str {
+        self.0.write_all_digits(ms);
+        // SAFETY: buf contains ascii bytes only
+        unsafe { str::from_utf8_unchecked(&self.0.buf) }
+    }
+}
+
+impl VttTimeBuf {
+    #[inline]
+    pub const fn new() -> VttTimeBuf {
+        VttTimeBuf(TimeBuf {
+            buf: *b"00:00:00.000",
+        })
+    }
+
+    /// Formats a milliseconds into a VTT timestamp format (`HH:MM:SS.mms`).
+    ///
+    /// Hours > 99 truncated to 99.
+    ///
+    /// # Examples
+    /// ```
+    /// use subtitle_lines::{Milliseconds, vtt::VttTimeBuf};
+    ///
+    /// let mut buf = VttTimeBuf::new();
+    ///
+    /// assert_eq!("00:00:00.000", buf.format(Milliseconds::ZERO));
+    ///
+    /// let total_ms = (1 * 60 * 60 + 23 * 60 + 45) * 1000 + 678;
+    /// assert_eq!("01:23:45.678", buf.format(Milliseconds(total_ms)));
+    ///
+    /// // Truncated hours
+    /// assert_eq!("99:00:00.000", buf.format(Milliseconds::from_hours(222)));
+    /// ```
+    #[inline]
+    pub fn format(&mut self, ms: Milliseconds) -> &str {
+        self.0.write_all_digits(ms);
+        // SAFETY: buf contains ascii bytes only
+        unsafe { str::from_utf8_unchecked(&self.0.buf) }
+    }
+}
+
+impl TimeBuf<12> {
+    #[inline]
+    pub(crate) fn write_all_digits(&mut self, ms: Milliseconds) {
+        let (hours, mins, secs, millis) = ms.to_hms_ms();
+        let hours = hours.min(99) as u8;
+
+        self.write_two_digits(0, hours);
+        self.write_two_digits(3, mins);
+        self.write_two_digits(6, secs);
+        self.write_three_digits(9, millis);
+    }
+}
+
+impl<const N: usize> TimeBuf<N> {
+    fn write_two_digits(&mut self, start_idx: usize, value: u8) {
+        let dst = &mut self.buf[start_idx..start_idx + 2];
+        dst[0] = b'0' + (value / 10 % 10);
+        dst[1] = b'0' + (value % 10);
+    }
+
+    fn write_three_digits(&mut self, start_idx: usize, value: u16) {
+        let dst = &mut self.buf[start_idx..start_idx + 3];
+        dst[0] = b'0' + (value / 100 % 10) as u8;
+        dst[1] = b'0' + (value / 10 % 10) as u8;
+        dst[2] = b'0' + (value % 10) as u8;
+    }
+}

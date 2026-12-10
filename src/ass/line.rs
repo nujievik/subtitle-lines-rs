@@ -15,7 +15,7 @@ pub use mark::SectionMark;
 
 pub(crate) use comment::CommentPrefix;
 
-use crate::Time;
+use crate::Milliseconds;
 use mark::SectionMarkId;
 
 #[derive(Debug, PartialEq)]
@@ -53,7 +53,7 @@ impl_deref!(AssLine);
 
 impl AssLine<'_> {
     /// Gets subtitle start time if line is [`AssLine::Event`].
-    pub fn get_start(&self) -> Option<Time> {
+    pub fn get_start(&self) -> Option<Milliseconds> {
         match self {
             AssLine::Event(x) => Some(x.start()),
             _ => None,
@@ -61,7 +61,7 @@ impl AssLine<'_> {
     }
 
     /// Gets subtitle end time if line is [`AssLine::Event`].
-    pub fn get_end(&self) -> Option<Time> {
+    pub fn get_end(&self) -> Option<Milliseconds> {
         match self {
             AssLine::Event(x) => Some(x.end()),
             _ => None,

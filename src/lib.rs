@@ -58,18 +58,18 @@ pub mod vtt;
 mod byte_helpers;
 mod byte_lines;
 mod error;
+mod milliseconds;
 mod options;
 mod subtitle_lines;
-mod time;
 mod traits;
 
 pub use ass::AssLines;
 pub use byte_lines::ByteLines;
 pub use error::Error;
+pub use milliseconds::Milliseconds;
 pub use options::WriteOptions;
 pub use srt::SrtLines;
 pub use subtitle_lines::{SubtitleLines, open_file};
-pub use time::Time;
 pub use traits::{ConversionLines, FromBytes, FromLines, IntoLines, StreamingIterator, WriteLines};
 pub use vtt::VttLines;
 

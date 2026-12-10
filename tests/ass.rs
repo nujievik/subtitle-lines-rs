@@ -185,8 +185,8 @@ Dialogue: 0,0:00:00.20,0:00:01.75,D,,0000,0000,0000,,";
         b"Dialogue: 0,0:00:00.20,0:00:01.75,D,,0000,0000,0000,,"
     );
     assert_eq!(event.layer, 0);
-    assert_eq!(event.start, Time::from_millis(200));
-    assert_eq!(event.end, Time::from_millis(1750));
+    assert_eq!(event.start, Milliseconds(200));
+    assert_eq!(event.end, Milliseconds(1750));
     assert_eq!(event.style_name, b"D");
     assert_eq!(event.character_name, b"");
     assert_eq!(event.margin_l, 0);

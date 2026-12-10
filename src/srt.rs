@@ -6,7 +6,7 @@ pub(crate) mod it;
 mod new;
 mod write;
 
-pub use crate::time::bufs::SrtTimeBuf;
+pub use crate::milliseconds::bufs::SrtTimeBuf;
 
 use crate::{ByteLines, FromBytes, FromLines, IntoLines, Result, SourceLines};
 use it::{IterState, TransIterState};

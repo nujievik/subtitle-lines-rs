@@ -2,7 +2,7 @@ pub(crate) mod format;
 mod new;
 mod ty;
 
-use crate::Time;
+use crate::Milliseconds;
 use ty::EventType;
 
 #[derive(Debug, PartialEq)]
@@ -13,8 +13,8 @@ pub struct Event<'a> {
     // Subtitles having different layer number will be ignored during the collusion detection.
     // Higher numbered layers will be drawn over the lower numbered.
     pub layer: u16,
-    pub start: Time,
-    pub end: Time,
+    pub start: Milliseconds,
+    pub end: Milliseconds,
     pub style_name: &'a [u8],
     // Character name. This is the name of the character who speaks the dialogue. It is for
     // information only, to make the script is easier to follow when editing/timing.
@@ -34,12 +34,12 @@ impls_struct_as_bytes!(Event);
 
 impl Event<'_> {
     #[inline(always)]
-    pub fn start(&self) -> Time {
+    pub fn start(&self) -> Milliseconds {
         self.start
     }
 
     #[inline(always)]
-    pub fn end(&self) -> Time {
+    pub fn end(&self) -> Milliseconds {
         self.end
     }
 }

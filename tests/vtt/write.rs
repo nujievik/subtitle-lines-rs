@@ -27,7 +27,7 @@ fn write_with_start() {
     let dst = temp("vtt_write_with_start.vtt");
     let mut vtt = VttLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.start = Some(Time::new_unchecked(0, 0, 10, 0));
+    opts.start = Some(Milliseconds::from_secs(10));
     vtt.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"WEBVTT
@@ -43,7 +43,7 @@ fn write_with_end() {
     let dst = temp("vtt_write_with_end.vtt");
     let mut vtt = VttLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.end = Some(Time::new_unchecked(0, 0, 10, 0));
+    opts.end = Some(Milliseconds::from_secs(10));
     vtt.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"WEBVTT
@@ -60,7 +60,7 @@ fn write_with_add_time() {
     let dst = temp("vtt_write_with_add_time.vtt");
     let mut vtt = VttLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.add_time = Some(Time::new_unchecked(0, 0, 5, 0));
+    opts.offset = Some(5_000);
     vtt.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"WEBVTT
@@ -79,7 +79,7 @@ fn write_with_sub_time() {
     let dst = temp("vtt_write_with_sub_time.vtt");
     let mut vtt = VttLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.sub_time = Some(Time::new_unchecked(0, 0, 5, 0));
+    opts.offset = Some(-5_000);
     vtt.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"WEBVTT

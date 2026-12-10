@@ -1,5 +1,5 @@
 use super::{Event, EventType, format::EventFormatPositions};
-use crate::{Time, byte_helpers};
+use crate::{Milliseconds, byte_helpers};
 
 impl<'a> Event<'a> {
     /// Gets `Event` from formatted byte line.
@@ -27,8 +27,8 @@ impl<'a> Event<'a> {
             bytes: line,
             ty,
             layer: byte_helpers::get_u16(parts[positions.layer() as usize])?,
-            start: get_time(parts[positions.start() as usize])?,
-            end: get_time(parts[positions.end() as usize])?,
+            start: get_ms(parts[positions.start() as usize])?,
+            end: get_ms(parts[positions.end() as usize])?,
             style_name: parts[positions.style_name() as usize],
             character_name: parts[positions.character_name() as usize],
             margin_l: byte_helpers::get_u16(parts[positions.margin_l() as usize])?,
@@ -44,8 +44,8 @@ impl<'a> Event<'a> {
             bytes: &[],
             ty: EventType::Dialogue,
             layer: 0,
-            start: Time::new_unchecked(0, 0, 0, 0),
-            end: Time::new_unchecked(0, 0, 0, 0),
+            start: Milliseconds::ZERO,
+            end: Milliseconds::ZERO,
             style_name: b"Default",
             character_name: &[],
             margin_l: 0,
@@ -85,7 +85,7 @@ fn get_event_type_and_trim_line<'a>(line: &'a [u8]) -> Option<(EventType<'a>, &'
     None
 }
 
-fn get_time(data: &[u8]) -> Option<Time> {
+fn get_ms(data: &[u8]) -> Option<Milliseconds> {
     let mut hhs_it = data.split(|b| matches!(b, b'.'));
     let data = hhs_it.next().unwrap();
     let mut it = data.split(|b| matches!(b, b':')).rev();
@@ -105,5 +105,5 @@ fn get_time(data: &[u8]) -> Option<Time> {
     let mins = byte_helpers::get_u8(mins)?;
     let hours = byte_helpers::get_u16(hours)?;
 
-    Time::new(hours, mins, secs, millis).ok()
+    Milliseconds::get_from_hms_ms(hours, mins, secs, millis)
 }

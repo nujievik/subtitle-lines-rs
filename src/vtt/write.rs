@@ -1,8 +1,5 @@
-use super::{VttLines, line::CueId};
-use crate::{
-    Result, SourceLines, StreamingIterator, VttLine, WriteLines, WriteOptions,
-    time::bufs::VttTimeBuf,
-};
+use super::{VttLines, VttTimeBuf, line::CueId};
+use crate::{Result, SourceLines, StreamingIterator, VttLine, WriteLines, WriteOptions};
 use std::io::{BufRead, Write};
 
 impl<'a, T: BufRead> WriteLines for VttLines<'a, T> {
@@ -17,10 +14,7 @@ impl<'a, T: BufRead> WriteLines for VttLines<'a, T> {
 
         let is_regular_source = matches!(&self.source, SourceLines::Vtt(_));
 
-        let is_setted_time = opts.start.is_some()
-            || opts.end.is_some()
-            || opts.add_time.is_some()
-            || opts.sub_time.is_some();
+        let is_setted_time = opts.start.is_some() || opts.end.is_some() || opts.offset.is_some();
 
         let capacity = if is_setted_time { 32 } else { 0 };
         let mut cue_id_buf = Vec::with_capacity(capacity);
@@ -52,22 +46,10 @@ impl<'a, T: BufRead> WriteLines for VttLines<'a, T> {
                 }
 
                 VttLine::TimeRangeAndStyle(tr) if !is_regular_source || is_setted_time => {
-                    let mut start = tr.start;
-                    let mut end = tr.end;
-
-                    if opts.start.is_some_and(|t| end <= t) || opts.end.is_some_and(|t| start >= t)
-                    {
+                    let Some((start, end)) = opts.output_time_range(tr.start, tr.end) else {
                         cue_id_buf.clear();
                         continue;
-                    }
-                    if let Some(add) = opts.add_time {
-                        start += add;
-                        end += add;
-                    }
-                    if let Some(sub) = opts.sub_time {
-                        start -= sub;
-                        end -= sub;
-                    }
+                    };
 
                     if !cue_id_buf.is_empty() {
                         writer.write_all(&cue_id_buf)?;
@@ -75,9 +57,9 @@ impl<'a, T: BufRead> WriteLines for VttLines<'a, T> {
                         cue_id_buf.clear();
                     }
 
-                    writer.write_all(buf.0.format_time(start))?;
+                    writer.write_all(buf.format(start).as_bytes())?;
                     writer.write_all(b" --> ")?;
-                    writer.write_all(buf.0.format_time(end))?;
+                    writer.write_all(buf.format(end).as_bytes())?;
                     writer.write_all(b"\n")?;
 
                     is_written_blank = false;

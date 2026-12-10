@@ -27,7 +27,7 @@ fn write_with_start() {
     let dst = temp("ass_write_with_start.ass");
     let mut ass = AssLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.start = Some(Time::new_unchecked(0, 0, 10, 0));
+    opts.start = Some(Milliseconds::from_secs(10));
     ass.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"[Script Info]
@@ -46,7 +46,7 @@ fn write_with_end() {
     let dst = temp("ass_write_with_end.ass");
     let mut ass = AssLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.end = Some(Time::new_unchecked(0, 0, 10, 0));
+    opts.end = Some(Milliseconds::from_secs(10));
     ass.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"[Script Info]
@@ -65,7 +65,7 @@ fn write_with_add_time() {
     let dst = temp("ass_write_with_add_time.ass");
     let mut ass = AssLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.add_time = Some(Time::new_unchecked(0, 0, 5, 0));
+    opts.offset = Some(5_000);
     ass.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"[Script Info]
@@ -85,7 +85,7 @@ fn write_with_sub_time() {
     let dst = temp("ass_write_with_sub_time.ass");
     let mut ass = AssLines::from_bytes(SIMPLE);
     let mut opts = WriteOptions::new();
-    opts.sub_time = Some(Time::new_unchecked(0, 0, 5, 0));
+    opts.offset = Some(-5_000);
     ass.write_with(&dst, &opts).unwrap();
 
     const EXPECTED: &[u8] = br"[Script Info]
