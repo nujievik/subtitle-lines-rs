@@ -1,4 +1,6 @@
 pub(crate) mod bufs;
+#[cfg(test)]
+mod tests;
 
 use bufs::{AssTimeBuf, SrtTimeBuf, VttTimeBuf};
 
@@ -39,7 +41,7 @@ impl Milliseconds {
     /// # Examples
     /// ```
     /// use subtitle_lines::Milliseconds;
-    /// assert_eq!(Milliseconds::ZERO.0, 0);
+    /// assert_eq!(0, Milliseconds::ZERO.0);
     /// ```
     pub const ZERO: Milliseconds = Milliseconds(0);
 
@@ -48,7 +50,7 @@ impl Milliseconds {
     /// # Examples
     /// ```
     /// use subtitle_lines::Milliseconds;
-    /// assert_eq!(Milliseconds::MIN.0, 0);
+    /// assert_eq!(0, Milliseconds::MIN.0);
     /// ```
     pub const MIN: Milliseconds = Milliseconds(0);
 
@@ -57,11 +59,45 @@ impl Milliseconds {
     /// # Examples
     /// ```
     /// use subtitle_lines::Milliseconds;
-    /// assert_eq!(Milliseconds::MAX.0, u32::MAX);
+    /// assert_eq!(u32::MAX, Milliseconds::MAX.0);
     /// ```
     pub const MAX: Milliseconds = Milliseconds(u32::MAX);
 
+    /// The whole milliseconds in hour.
+    ///
+    /// # Examples
+    /// ```
+    /// use subtitle_lines::Milliseconds;
+    /// assert_eq!(60 * 60 * 1000, Milliseconds::IN_HOUR.0);
+    /// ```
+    pub const IN_HOUR: Milliseconds = Milliseconds(60 * 60 * 1000);
+
+    /// The whole milliseconds in minute.
+    ///
+    /// # Examples
+    /// ```
+    /// use subtitle_lines::Milliseconds;
+    /// assert_eq!(60 * 1000, Milliseconds::IN_MINUTE.0);
+    /// ```
+    pub const IN_MINUTE: Milliseconds = Milliseconds(60 * 1000);
+
+    /// The whole milliseconds in second.
+    ///
+    /// # Examples
+    /// ```
+    /// use subtitle_lines::Milliseconds;
+    /// assert_eq!(1000, Milliseconds::IN_SECOND.0);
+    /// ```
+    pub const IN_SECOND: Milliseconds = Milliseconds(1000);
+
     /// Creates a new `Milliseconds` from the specified number of whole milliseconds.
+    ///
+    /// # Examples
+    /// ```
+    /// use subtitle_lines::Milliseconds;
+    /// assert_eq!(Milliseconds(0), Milliseconds::new(0));
+    /// assert_eq!(Milliseconds(u32::MAX), Milliseconds::new(u32::MAX));
+    /// ```
     #[inline]
     pub const fn new(millis: u32) -> Milliseconds {
         Milliseconds(millis)
@@ -70,29 +106,36 @@ impl Milliseconds {
     /// Creates a new `Milliseconds` from the specified number of whole hours.
     #[inline]
     pub const fn from_hours(hours: u8) -> Milliseconds {
-        Milliseconds(hours as u32 * 1000 * 60 * 60)
+        Milliseconds(hours as u32 * Milliseconds::IN_HOUR.0)
     }
 
     /// Creates a new `Milliseconds` from the specified number of whole minutes.
     #[inline]
     pub const fn from_mins(mins: u16) -> Milliseconds {
-        Milliseconds(mins as u32 * 1000 * 60)
+        Milliseconds(mins as u32 * Milliseconds::IN_MINUTE.0)
     }
 
     /// Creates a new `Milliseconds` from the specified number of whole seconds.
     #[inline]
     pub const fn from_secs(secs: u16) -> Milliseconds {
-        Milliseconds(secs as u32 * 1_000)
+        Milliseconds(secs as u32 * Milliseconds::IN_SECOND.0)
     }
 
     /// Creates a new `Milliseconds` from the specified number of whole milliseconds.
+    ///
+    /// # Examples
+    /// ```
+    /// use subtitle_lines::Milliseconds;
+    /// assert_eq!(Milliseconds(0), Milliseconds::from_millis(0));
+    /// assert_eq!(Milliseconds(u32::MAX), Milliseconds::from_millis(u32::MAX));
+    /// ```
     #[inline]
     pub const fn from_millis(millis: u32) -> Milliseconds {
         Milliseconds(millis)
     }
 
     pub(crate) fn get_from_hms_ms(hours: u16, mins: u8, secs: u8, millis: u16) -> Option<Self> {
-        const MAX_HOURS: u16 = (Milliseconds::MAX.0 / 3_600_000) as u16;
+        const MAX_HOURS: u16 = (Milliseconds::MAX.0 / Milliseconds::IN_HOUR.0) as u16;
         if hours > MAX_HOURS {
             return None;
         }
@@ -101,8 +144,8 @@ impl Milliseconds {
             return None;
         }
 
-        let non_hours_ms = millis as u32 + secs as u32 * 1000 + mins as u32 * 1000 * 60;
-        let hours_ms = hours as u32 * 1000 * 60 * 60;
+        let non_hours_ms = millis as u32 + secs as u32 * 1000 + mins as u32 * Self::IN_MINUTE.0;
+        let hours_ms = hours as u32 * Self::IN_HOUR.0;
 
         let ms = hours_ms.checked_add(non_hours_ms)?;
         Some(Milliseconds(ms))
