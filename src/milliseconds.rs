@@ -9,7 +9,7 @@ pub struct Milliseconds(pub u32);
 
 macro_rules! opt_math {
     ($method:ident) => {
-        #[doc = concat!("A wrapper around [`u32::", stringify!($method), "`].")]
+        #[doc = concat!("Wraps [`u32::", stringify!($method), "`].")]
         #[inline]
         pub const fn $method(self, rhs: Milliseconds) -> Option<Milliseconds> {
             match self.0.$method(rhs.0) {
@@ -22,7 +22,7 @@ macro_rules! opt_math {
 
 macro_rules! opt_math_signed {
     ($method:ident) => {
-        #[doc = concat!("A wrapper around [`u32::", stringify!($method), "`].")]
+        #[doc = concat!("Wraps [`u32::", stringify!($method), "`].")]
         #[inline]
         pub const fn $method(self, rhs: i32) -> Option<Milliseconds> {
             match self.0.$method(rhs) {

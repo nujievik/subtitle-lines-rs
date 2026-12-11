@@ -11,6 +11,9 @@ impl<'a, T: BufRead> From<SubtitleLines<'a, T>> for SrtLines<'a, T> {
 impl<'a, T: BufRead> FromBytes<'a> for SrtLines<'a, T> {}
 impl<'a, T: BufRead> FromBytes<'a> for RegularSrtLines<'a, T> {}
 
+/// Wraps [`ByteLines`] as [`SrtLines`] without conversion.
+///
+/// The input lines **must** already be valid SRT lines.
 impl<'a, T: BufRead> From<ByteLines<'a, T>> for SrtLines<'a, T> {
     fn from(byte_lines: ByteLines<'a, T>) -> SrtLines<'a, T> {
         Self::new_with_source(SourceLines::Srt(RegularSrtLines::from(byte_lines)))

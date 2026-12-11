@@ -13,6 +13,9 @@ impl<'a, T: BufRead> From<SubtitleLines<'a, T>> for VttLines<'a, T> {
 impl<'a, T: BufRead> FromBytes<'a> for VttLines<'a, T> {}
 impl<'a, T: BufRead> FromBytes<'a> for RegularVttLines<'a, T> {}
 
+/// Wraps [`ByteLines`] as [`VttLines`] without conversion.
+///
+/// The input lines **must** already be valid VTT lines.
 impl<'a, T: BufRead> From<ByteLines<'a, T>> for VttLines<'a, T> {
     fn from(byte_lines: ByteLines<'a, T>) -> Self {
         Self::new_with_source(SourceLines::Vtt(RegularVttLines::from(byte_lines)))
