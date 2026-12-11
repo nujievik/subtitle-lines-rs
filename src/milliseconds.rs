@@ -207,7 +207,7 @@ impl Milliseconds {
     ///
     /// See [`AssTimeBuf::format`] for more info.
     #[inline]
-    pub fn format_into_ass(self, buf: &mut AssTimeBuf) -> &str {
+    pub const fn format_into_ass(self, buf: &mut AssTimeBuf) -> &str {
         buf.format(self)
     }
 
@@ -215,7 +215,7 @@ impl Milliseconds {
     ///
     /// See [`SrtTimeBuf::format`] for more info.
     #[inline]
-    pub fn format_into_srt(self, buf: &mut SrtTimeBuf) -> &str {
+    pub const fn format_into_srt(self, buf: &mut SrtTimeBuf) -> &str {
         buf.format(self)
     }
 
@@ -223,7 +223,7 @@ impl Milliseconds {
     ///
     /// See [`VttTimeBuf::format`] for more info.
     #[inline]
-    pub fn format_into_vtt(self, buf: &mut VttTimeBuf) -> &str {
+    pub const fn format_into_vtt(self, buf: &mut VttTimeBuf) -> &str {
         buf.format(self)
     }
 }
