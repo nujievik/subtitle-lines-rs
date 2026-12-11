@@ -18,7 +18,8 @@ impl AssTimeBuf {
 
     /// Formats a milliseconds into an ASS timestamp format (`H:MM:SS.cc`).
     ///
-    /// Hours > 9 truncated to 9. Milliseconds truncated to the first two significant digits.
+    /// Hours > 9 are truncated to 9. Milliseconds are rounded to the nearest
+    /// centisecond (two decimal places).
     ///
     /// # Examples
     /// ```
@@ -28,18 +29,19 @@ impl AssTimeBuf {
     ///
     /// assert_eq!("0:00:00.00", buf.format(Milliseconds::ZERO));
     ///
-    /// let total_ms = (1 * 60 * 60 + 23 * 60 + 45) * 1000 + 678;
-    /// assert_eq!("1:23:45.67", buf.format(Milliseconds(total_ms)));
+    /// let total_ms = (1 * 60 * 60 + 23 * 60 + 45) * 1000 + 680;
+    /// assert_eq!("1:23:45.68", buf.format(Milliseconds(total_ms)));
     ///
     /// // Truncated hours
     /// assert_eq!("9:00:00.00", buf.format(Milliseconds::from_hours(222)));
     ///
-    /// // Truncated milliseconds
-    /// assert_eq!("0:00:00.12", buf.format(Milliseconds(129)));
+    /// // Rounded milliseconds
+    /// assert_eq!("0:00:00.12", buf.format(Milliseconds(124)));
+    /// assert_eq!("0:00:00.13", buf.format(Milliseconds(129)));
     /// ```
     #[inline]
     pub fn format(&mut self, ms: Milliseconds) -> &str {
-        let (hours, mins, secs, millis) = ms.to_hms_ms();
+        let (hours, mins, secs, millis) = Milliseconds(ms.0.saturating_add(5)).to_hms_ms();
         let hours = hours.min(9) as u8;
         let millis = (millis / 10) as u8;
 
