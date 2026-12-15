@@ -3,6 +3,7 @@ pub(crate) mod bufs;
 mod tests;
 
 use bufs::{AssTimeBuf, SrtTimeBuf, VttTimeBuf};
+use std::ops::{Add, AddAssign, Sub, SubAssign};
 
 /// Represents a time in whole milliseconds.
 #[derive(Copy, Clone, Debug, Default, Ord, Eq, PartialOrd, PartialEq)]
@@ -227,3 +228,47 @@ impl Milliseconds {
         buf.format(self)
     }
 }
+
+macro_rules! impl_ops_trait {
+    ($trait:ident, $method:ident) => {
+        impl_ops_trait!($trait, $method; Milliseconds, Milliseconds);
+        impl_ops_trait!($trait, $method; &Milliseconds, Milliseconds);
+        impl_ops_trait!($trait, $method; Milliseconds, &Milliseconds);
+        impl_ops_trait!($trait, $method; &Milliseconds, &Milliseconds);
+    };
+
+    ($trait:ident, $method:ident; $lhs:ty, $rhs:ty) => {
+        impl $trait<$rhs> for $lhs {
+            type Output = Milliseconds;
+
+            #[doc = concat!("Wraps [`u32::", stringify!($method), "`].")]
+            #[inline]
+            fn $method(self, rhs: $rhs) -> Milliseconds {
+                Milliseconds(self.0.$method(rhs.0))
+            }
+        }
+    };
+}
+
+impl_ops_trait!(Add, add);
+impl_ops_trait!(Sub, sub);
+
+macro_rules! impl_in_place_ops_trait {
+    ($trait:ident, $method:ident) => {
+        impl_in_place_ops_trait!($trait, $method; Milliseconds);
+        impl_in_place_ops_trait!($trait, $method; &Milliseconds);
+    };
+
+    ($trait:ident, $method:ident; $rhs:ty) => {
+        impl $trait<$rhs> for Milliseconds {
+            #[doc = concat!("Wraps [`u32::", stringify!($method), "`].")]
+            #[inline]
+            fn $method(&mut self, rhs: $rhs) {
+                self.0.$method(rhs.0);
+            }
+        }
+    };
+}
+
+impl_in_place_ops_trait!(AddAssign, add_assign);
+impl_in_place_ops_trait!(SubAssign, sub_assign);

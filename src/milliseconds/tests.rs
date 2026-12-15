@@ -78,3 +78,59 @@ fn get_from_hms_hours() {
         assert_eq!(Ms(ms), Ms::get_from_hms_ms(hours, 0, 0, 0).unwrap());
     }
 }
+
+#[test]
+fn checked_add() {
+    assert_eq!(Ms(u32::MAX - 2).checked_add(Ms(1)), Some(Ms(u32::MAX - 1)));
+    assert_eq!(Ms(u32::MAX - 2).checked_add(Ms(3)), None);
+}
+
+#[test]
+fn checked_add_signed() {
+    assert_eq!(Ms(1).checked_add_signed(2), Some(Ms(3)));
+    assert_eq!(Ms(1).checked_add_signed(-2), None);
+    assert_eq!(Ms(u32::MAX - 2).checked_add_signed(3), None);
+}
+
+#[test]
+fn checked_sub() {
+    assert_eq!(Ms(1).checked_sub(Ms(1)), Some(Ms(0)));
+    assert_eq!(Ms(0).checked_sub(Ms(1)), None);
+}
+
+#[test]
+fn checked_sub_signed() {
+    assert_eq!(Ms(1).checked_sub_signed(2), None);
+    assert_eq!(Ms(1).checked_sub_signed(-2), Some(Ms(3)));
+    assert_eq!(Ms(u32::MAX - 2).checked_sub_signed(-4), None);
+}
+
+#[test]
+fn add() {
+    assert_eq!(Ms(1), Ms(0) + Ms(1));
+    assert_eq!(Ms(u32::MAX - 1), Ms(u32::MAX - 3) + Ms(2));
+}
+
+#[test]
+fn add_assign() {
+    let mut ms = Ms(0);
+    ms += Ms(2);
+    assert_eq!(ms, Ms(2));
+    ms += Ms(100);
+    assert_eq!(ms, Ms(102));
+}
+
+#[test]
+fn sub() {
+    assert_eq!(Ms(0), Ms(1) - Ms(1));
+    assert_eq!(Ms(u32::MAX - 2), Ms(u32::MAX) - Ms(2));
+}
+
+#[test]
+fn sub_assign() {
+    let mut ms = Ms(102);
+    ms -= Ms(2);
+    assert_eq!(ms, Ms(100));
+    ms -= Ms(100);
+    assert_eq!(ms, Ms(0));
+}
