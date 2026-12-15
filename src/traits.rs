@@ -1,4 +1,4 @@
-use crate::{AssLines, ByteLines, Result, SrtLines, VttLines, WriteOptions};
+use crate::{AssLines, ByteLines, DEFAULT_OPTIONS, Result, SrtLines, VttLines, WriteOptions};
 use std::{
     fs::File,
     io::{BufRead, BufReader, BufWriter, Empty, Write},
@@ -168,7 +168,7 @@ pub trait WriteLines {
     {
         let ofile = File::create(path.as_ref())?;
         let mut writer = BufWriter::new(ofile);
-        self.write_to_writer(&mut writer)
+        self.write_to_writer_with(&mut writer, &DEFAULT_OPTIONS)
     }
 
     fn write_with<P>(&mut self, path: &P, opts: &WriteOptions) -> Result<()>
@@ -184,6 +184,6 @@ pub trait WriteLines {
     where
         W: Write + ?Sized,
     {
-        self.write_to_writer_with(writer, &crate::DEFAULT_OPTIONS)
+        self.write_to_writer_with(writer, &DEFAULT_OPTIONS)
     }
 }

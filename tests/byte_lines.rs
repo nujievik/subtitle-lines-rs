@@ -1,6 +1,7 @@
 mod common;
 
 use common::*;
+use std::fs;
 use subtitle_lines::*;
 
 macro_rules! iter_slice_test {
@@ -38,4 +39,15 @@ fn iter_big_file() {
     for (cnt_lines, f) in [(317, "big.ass"), (3092, "with_fonts.ass")] {
         assert_eq!(cnt_lines, ByteLines::open_file(&data(f)).unwrap().count());
     }
+}
+
+#[test]
+fn write_to_writer() {
+    let mut dest = Vec::new();
+    let f = data("with_fonts.ass");
+    ByteLines::open_file(&f)
+        .unwrap()
+        .write_to_writer(&mut dest)
+        .unwrap();
+    assert_eq!(dest, fs::read(&f).unwrap());
 }
