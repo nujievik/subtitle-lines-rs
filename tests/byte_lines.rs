@@ -1,10 +1,6 @@
 mod common;
 
 use common::*;
-use std::{
-    fs,
-    io::{BufWriter, Write},
-};
 use subtitle_lines::*;
 
 macro_rules! iter_slice_test {
@@ -38,16 +34,8 @@ fn iter_file() {
 }
 
 #[test]
-fn read_write_big_file() {
-    let dest = temp("big.ass");
-    let mut blines = ByteLines::open_file(&data("big.ass")).unwrap();
-
-    let f = fs::File::create(&dest).unwrap();
-    let mut writer = BufWriter::new(f);
-
-    while let Some(l) = blines.next() {
-        writer.write_all(l).unwrap();
-        writer.write_all(b"\n").unwrap();
+fn iter_big_file() {
+    for (cnt_lines, f) in [(317, "big.ass"), (3092, "with_fonts.ass")] {
+        assert_eq!(cnt_lines, ByteLines::open_file(&data(f)).unwrap().count());
     }
-    String::from_utf8(fs::read(&dest).unwrap()).unwrap();
 }

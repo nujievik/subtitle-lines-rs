@@ -12,6 +12,14 @@ pub trait StreamingIterator {
 
     fn next<'a>(&'a mut self) -> Option<Self::Item<'a>>;
 
+    fn count(&mut self) -> usize {
+        let mut count = 0;
+        while self.next().is_some() {
+            count += 1;
+        }
+        count
+    }
+
     fn find<'a, F>(&'a mut self, mut predicate: F) -> Option<Self::Item<'a>>
     where
         F: FnMut(&Self::Item<'a>) -> bool,
