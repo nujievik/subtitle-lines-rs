@@ -7,7 +7,7 @@ impl<T: BufRead> crate::StreamingIterator for ByteLines<'_, T> {
     where
         Self: 'a;
 
-    fn next<'a>(&'a mut self) -> Option<Self::Item<'a>> {
+    fn next(&mut self) -> Option<Self::Item<'_>> {
         match &mut self.ty {
             ByteLinesTy::ByteSlice(bytes) => get_slice_line(bytes, &mut self.pos).map(|(bs, _)| bs),
             ByteLinesTy::BufReader(reader) => {

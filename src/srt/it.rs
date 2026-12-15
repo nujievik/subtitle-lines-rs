@@ -12,7 +12,7 @@ impl<T: BufRead> StreamingIterator for SrtLines<'_, T> {
     where
         Self: 'a;
 
-    fn next<'a>(&'a mut self) -> Option<Self::Item<'a>> {
+    fn next(&mut self) -> Option<Self::Item<'_>> {
         match &mut self.source {
             SourceLines::Ass(lines) => next_from_ass(lines, &mut self.buf, &mut self.trans_state),
             SourceLines::Srt(lines) => lines.next(),
@@ -27,7 +27,7 @@ impl<T: BufRead> StreamingIterator for RegularSrtLines<'_, T> {
     where
         Self: 'a;
 
-    fn next<'a>(&'a mut self) -> Option<Self::Item<'a>> {
+    fn next(&mut self) -> Option<Self::Item<'_>> {
         let mut line = self.lines.next()?;
         if let IterState::Init = self.state {
             self.state = IterState::Outside;

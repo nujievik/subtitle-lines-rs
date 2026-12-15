@@ -10,7 +10,7 @@ pub trait StreamingIterator {
     where
         Self: 'a;
 
-    fn next<'a>(&'a mut self) -> Option<Self::Item<'a>>;
+    fn next(&mut self) -> Option<Self::Item<'_>>;
 
     fn count(&mut self) -> usize {
         let mut count = 0;

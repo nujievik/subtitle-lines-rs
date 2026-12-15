@@ -15,7 +15,7 @@ impl<T: BufRead> StreamingIterator for AssLines<'_, T> {
     where
         Self: 'a;
 
-    fn next<'a>(&'a mut self) -> Option<Self::Item<'a>> {
+    fn next(&mut self) -> Option<Self::Item<'_>> {
         match &mut self.source {
             SourceLines::Ass(lines) => lines.next(),
             SourceLines::Srt(lines) => next_from_srt(lines, &mut self.buf, &mut self.trans_state),
@@ -30,7 +30,7 @@ impl<T: BufRead> StreamingIterator for RegularAssLines<'_, T> {
     where
         Self: 'a;
 
-    fn next<'a>(&'a mut self) -> Option<Self::Item<'a>> {
+    fn next(&mut self) -> Option<Self::Item<'_>> {
         next_regular(&mut self.lines, &mut self.state, &mut self.section_state)
     }
 }
