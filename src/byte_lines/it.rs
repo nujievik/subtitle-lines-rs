@@ -59,28 +59,20 @@ fn get_slice_line<'a>(data: &'a [u8], pos: &mut usize) -> Option<(&'a [u8], bool
     }
 
     let start = *pos;
+    let remaining = &data[start..];
 
-    while *pos < data.len() {
-        match data[*pos] {
-            b'\r' => {
-                let end = *pos;
+    match memchr::memchr2(b'\r', b'\n', remaining) {
+        Some(offset) => {
+            let end = start + offset;
+            *pos = end + 1;
+            if remaining[offset] == b'\r' && data.get(*pos) == Some(&b'\n') {
                 *pos += 1;
-
-                if data.get(*pos).is_some_and(|b| matches!(b, b'\n')) {
-                    *pos += 1;
-                }
-
-                return Some((&data[start..end], true));
             }
-            b'\n' => {
-                let end = *pos;
-                *pos += 1;
-
-                return Some((&data[start..end], true));
-            }
-            _ => *pos += 1,
+            Some((&data[start..end], true))
+        }
+        None => {
+            *pos = data.len();
+            Some((remaining, false))
         }
     }
-
-    Some((&data[start..], false))
 }
